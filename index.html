@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>The Calling of the Arcane — Parchment Edition</title>
+  <meta name="theme-color" content="#ead6b6" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Crimson+Pro:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --ink:#3e2b16;
+      --ink-soft:#5a4127;
+      --border:#cbb089;
+      --shadow:rgba(60,40,20,0.3);
+      --gold:#c6a766;
+    }
+    *{box-sizing:border-box; -webkit-tap-highlight-color: rgba(0,0,0,0);}
+    body{
+      margin:0; height:100%;
+      color:var(--ink);
+      background:
+        radial-gradient(1200px 700px at 10% 0%, rgba(0,0,0,0.05), rgba(0,0,0,0) 60%),
+        radial-gradient(1400px 900px at 100% 100%, rgba(0,0,0,0.07), rgba(0,0,0,0) 60%),
+        repeating-linear-gradient(0deg, rgba(0,0,0,0.02) 0 2px, rgba(0,0,0,0) 2px 4px),
+        linear-gradient(180deg, #f8ecd2, #ead6b6);
+      font-family: "Crimson Pro", Georgia, 'Times New Roman', serif;
+    }
+    .container{max-width:900px; margin:0 auto; padding:16px}
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,0.55), rgba(255,255,255,0.35));
+      border:1.5px solid var(--border);
+      border-radius:18px;
+      padding:20px;
+      box-shadow:0 12px 40px var(--shadow), inset 0 0 60px rgba(255,255,255,0.35);
+    }
+    h1,h2,h3{font-family:"Cinzel", serif; margin:0}
+    h1{font-size:30px; margin-bottom:6px}
+    h2{font-size:22px; margin-top:6px}
+    h3{font-size:18px; margin-top:10px}
+    .sub{color:var(--ink-soft); margin:6px 0 14px; line-height:1.45}
+    .hr{height:1px; background:linear-gradient(90deg, transparent, var(--border), transparent); margin:12px 0}
+    .btn{
+      display:inline-flex; justify-content:center; align-items:center; padding:12px 16px; border-radius:999px; border:2px solid #5e1818;
+      background: radial-gradient(120px 60px at 50% 35%, #a83434, #7e2323); color:#f7e7df; font-weight:700; cursor:pointer;
+      font-family:"Cinzel", serif; min-height:48px;
+      box-shadow: inset 0 2px 6px rgba(255,255,255,0.25), 0 6px 10px var(--shadow);
+    }
+    .btn:hover{filter:brightness(1.05)}
+    .btn.secondary{
+      border-color:#af955f;
+      background: radial-gradient(120px 60px at 50% 35%, #f3d7a4, #cfb77f);
+      color:#4a351f;
+      text-shadow:none;
+    }
+    .answers{display:grid; gap:12px; margin-top:12px}
+    .answer{
+      padding:14px; border:1.5px solid var(--border); border-radius:14px; background:rgba(255,255,255,0.5);
+      display:flex; align-items:center; line-height:1.35; min-height:54px; cursor:pointer;
+      box-shadow:0 3px 10px var(--shadow);
+    }
+    .answer:hover{border-color:#b99d73}
+    .answer input{margin-right:10px; width:20px; height:20px; accent-color:#7b2b2b}
+    .footer{position:sticky; bottom:0; padding-top:10px; margin-top:16px}
+    .footer-inner{display:flex; gap:10px; flex-wrap:wrap}
+    .progress-wrap{display:flex; align-items:center; gap:10px}
+    .progress{
+      height:10px; background:rgba(0,0,0,0.06); border-radius:999px; overflow:hidden;
+      border:1px solid var(--border); flex:1;
+      box-shadow: inset 0 2px 6px rgba(0,0,0,0.08);
+    }
+    .progress > div{
+      height:100%; width:0%;
+      background: repeating-linear-gradient(90deg, var(--gold) 0 10px, #e1c890 10px 20px);
+      box-shadow: inset 0 0 4px rgba(0,0,0,0.15);
+      transition: width .2s ease;
+    }
+    .tag{display:inline-block; padding:4px 10px; border-radius:999px; border:1px solid var(--border); background:rgba(255,255,255,0.5); color:var(--ink-soft); font-size:12px}
+    .grid{display:grid; grid-template-columns:1fr; gap:18px}
+    .school{font-weight:800; font-family:"Cinzel", serif}
+    .result-card{
+      border:1.5px solid var(--border); padding:16px; border-radius:14px; background:rgba(255,255,255,0.55);
+      box-shadow:0 6px 16px var(--shadow);
+    }
+    .small{font-size:12px; color:var(--ink-soft)}
+    ul{margin:8px 0 0 18px; padding:0}
+    li{margin:4px 0}
+    @media (min-width:680px){ .btn{width:auto; min-width:140px} .grid{grid-template-columns:repeat(2, minmax(0,1fr));} .container{padding:24px} .card{padding:28px} h1{font-size:32px} }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div id="app" class="card">
+      <div id="screen-start">
+        <h1>The Calling of the Arcane</h1>
+        <p class="sub"><em>“Ink your truth upon the living scroll.”</em></p>
+        <div class="hr"></div>
+        <p class="sub">This parchment edition has <b>30 questions</b> with choices <b>A–D</b>. Duomancer requires a clear margin; multi-way ties trigger a Final Fate personality choice. A rare Unattuned path is possible.</p>
+        <button class="btn" id="btn-begin">Begin the Trial</button>
+      </div>
+
+      <div id="screen-quiz" style="display:none">
+        <div class="progress-wrap">
+          <div class="tag" id="q-count">Question 1 / 30</div>
+          <div class="progress"><div id="bar"></div></div>
+        </div>
+        <h2 id="q-text" style="margin-top:10px;"></h2>
+        <form id="answers" class="answers"></form>
+        <div class="footer">
+          <div class="footer-inner">
+            <button class="btn secondary" id="btn-prev" type="button">← Back</button>
+            <button class="btn secondary" id="btn-clear" type="button">Clear</button>
+            <button class="btn" id="btn-next" type="button">Next →</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="screen-result" style="display:none"></div>
+      <div id="screen-tiebreak" style="display:none"></div>
+    </div>
+  </div>
+
+<script>
+// ===== Content: Final 30 Questions (Blend) =====
+const QUESTIONS = [
+  "You are asked to guard an ancient relic for a night. How do you keep watch?",
+  "A wizard in the market offers you a strange potion for free. You…",
+  "A caravan asks you to lead them through dangerous lands. What is your approach?",
+  "You discover your boots missing before a long march. You…",
+  "Which animal do you feel most alike?",
+  "You’re challenged to a duel before a crowd. How do you prepare?",
+  "A villager begs you to settle a dispute between neighbors. How do you judge?",
+  "Which weather stirs your spirit most?",
+  "You’re entrusted with a dangerous artifact. What’s your plan?",
+  "A child looks to you for guidance in a crisis. What do you say?",
+  "A stranger offers you “a jar of bottled moonlight.” You…",
+  "You discover a locked chest on your travels. How do you approach it?",
+  "You inherit a ruined tower. You…",
+  "You’re startled awake in the night. Do you…",
+  "You arrive at a town struck by famine. How do you help?",
+  "A healer asks you to watch a sick traveler. You…",
+  "In a tavern game, you notice the odds are stacked against you. You…",
+  "A commander orders you into a battle you don’t believe in. What do you do?",
+  "Which time of day do you feel most alive?",
+  "Which creature would you keep as a companion?",
+  "An elder asks for your counsel on a decision that affects many lives. You…",
+  "Which landscape calls to you most?",
+  "Which season do you thrive in most?",
+  "An enemy surrenders at your feet. How do you treat them?",
+  "If you could speak to one type of creature, who would it be?",
+  "At a tavern, what do you order first?",
+  "Which matters most to you?",
+  "What do you fear most?",
+  "What drives you forward?",
+  "You are given a rare drink. Do you…",
+];
+
+const ANSWER_SETS = [
+  ["A) Take shifts and set a perimeter.","B) Observe patterns and set traps.","C) Keep a steady watch in one spot.","D) Move quietly and check from different angles."],
+  ["A) Drink it on the spot.","B) Test a drop on something nearby.","C) Save it for later — emergencies only.","D) Smile, decline, and walk away."],
+  ["A) Lead from the front, decisive and fast.","B) Scout and plan the safest route.","C) Keep morale even and pace steady.","D) Adapt to signs and locals along the way."],
+  ["A) Chase down whoever took them, ready for a confrontation.","B) Investigate carefully, following tracks or signs.","C) Wait calmly — surely they’ll turn up.","D) Make do barefoot or improvise until you find them."],
+  ["A) Stag","B) Raven","C) Bear","D) Fox"],
+  ["A) Train hard and strike first.","B) Study your opponent for weaknesses.","C) Conserve energy and endure.","D) React to their moves and adjust."],
+  ["A) Decide firmly and announce the verdict.","B) Investigate and negotiate a solution.","C) Keep the peace until tempers cool.","D) Let them present, then improvise a fair deal."],
+  ["A) Sunlit skies.","B) Thunderstorm.","C) Snowfall.","D) Mist."],
+  ["A) Use it boldly for good ends.","B) Analyze it before any use.","C) Guard it and wait for the right time.","D) Ask for counsel and weigh options."],
+  ["A) Tell them to act bravely.","B) Teach them to think clearly.","C) Calm them and keep them steady.","D) Encourage them to trust themselves."],
+  ["A) Buy it on the spot.","B) Haggle ferociously.","C) Question how it fits in a jar.","D) Walk away before you’re scammed."],
+  ["A) Force it open right away.","B) Study it carefully until you see how it works.","C) Wait patiently to see if it yields over time.","D) Trust your instincts about when to act."],
+  ["A) Move in immediately.","B) Restore it piece by piece.","C) Leave it as a ruin.","D) Sell it with a grand story."],
+  ["A) Attack immediately.","B) Assess the surroundings.","C) Stay still and listen.","D) Call for help."],
+  ["A) Distribute resources and act fast.","B) Organize relief carefully.","C) Ration supplies and stabilize.","D) Rally allies and adapt daily."],
+  ["A) Guard their space fiercely.","B) Search for remedies.","C) Sit by them calmly until they recover.","D) Distract them with stories or comfort."],
+  ["A) Call it out publicly and demand fairness.","B) Outsmart them with your own clever play.","C) Stay calm and trust fortune will balance things.","D) Laugh it off and keep the game lighthearted."],
+  ["A) Refuse and stand your ground.","B) Suggest alternatives and negotiate.","C) Follow orders to keep cohesion.","D) Maneuver around it without direct conflict."],
+  ["A) Dawn.","B) Midday.","C) Dusk.","D) Midnight."],
+  ["A) Wolf.","B) Owl.","C) Horse.","D) Raccoon."],
+  ["A) Offer a clear path and responsibility.","B) Break down choices with pros and cons.","C) Seek consensus and stability.","D) Keep options open and stay flexible."],
+  ["A) Forest.","B) Mountain.","C) Sea.","D) Desert."],
+  ["A) Spring.","B) Summer.","C) Autumn.","D) Winter."],
+  ["A) Bind them and judge later.","B) Interrogate and verify.","C) Accept surrender and keep order.","D) Parley and turn them into an ally."],
+  ["A) Beasts.","B) Birds.","C) Fish.","D) Insects."],
+  ["A) Hearty stew.","B) Spiced wine.","C) Bread & cheese.","D) Sweet pie."],
+  ["A) Freedom.","B) Knowledge.","C) Community.","D) Destiny."],
+  ["A) Failure.","B) Loneliness.","C) Chaos.","D) Stagnation."],
+  ["A) Duty.","B) Curiosity.","C) Passion.","D) Survival."],
+  ["A) Savor it.","B) Study it.","C) Share it.","D) Chug it."],
+];
+
+// ===== SCHOOLS (14 magic) + Unattuned =====
+const SCHOOLS = {
+  Pyromancer: { blurb:"The fire in your soul refuses to be tamed. You are passion made flesh, destruction and rebirth entwined.", motto:"I act before hesitation can bind me.", mana:"Fire Magic", abilities:["Fire Magic — conjure fireballs, flame bolts, or wheels of fire","Heat Generation — ignite, boil, or melt materials with touch","Flame Manipulation — shape flames into whips, walls, or waves","Ember Sense — detect heat signatures with intense focus","Flame Immunity — unharmed by fire and extreme heat"], academy:"Emberhall Academy — Wielders of fire as a tool of both creation and destruction." },
+  Cryomancer: { blurb:"Cold and clear, you are winter’s hand. Patience is your strength.", motto:"I endure through stillness and patience.", mana:"Ice Magic", abilities:["Ice Magic — conjure spikes, discs, or freeze foes solid","Freezing Touch — make objects brittle and rimed with frost","Ice/Snow Manipulation — craft weapons, barriers, and constructs","Frost Glide — glide over ice or freeze water beneath your feet","Cold Immunity — function unhindered in freezing conditions"], academy:"Frostfall Sanctum — Masters of ice, shaping it into both fortification and weapon." },
+  Hydromancer: { blurb:"You are the tide, the storm, the rain that nourishes and destroys.", motto:"I find my path by flowing around obstacles.", mana:"Water Magic", abilities:["Water Magic — conjure blasts, whips, shields","Liquid Form — briefly become water to slip through cracks","Water Manipulation — shape currents, tendrils, and waves","Aquatic Breathing — breathe underwater; grant it to allies briefly","Moisture Drawing — pull water from air, plants, or living beings"], academy:"Tideweave Conservatory — Keepers of water, commanding tides and currents." },
+  Geomancer: { blurb:"You are the mountain — steadfast, immovable, and eternal.", motto:"I will not be moved from my ground.", mana:"Earth Magic", abilities:["Earth Magic — raise walls, spikes, quicksand, or golems","Tunneling — sink and move through soil or stone","Earth Manipulation — shape stone, soil, and non-silver metal","Seismic Sense — feel vibrations, footsteps, and caverns","Stoneflesh — harden your body to rocky resilience"], academy:"Stoneward Bastion — Keepers of stone, shaping earth and ore for protection." },
+  Aeromancer: { blurb:"You are the wind that cannot be caged. Freedom is your birthright.", motto:"I was born to move free and unbound.", mana:"Wind Magic", abilities:["Wind Magic — conjure blades, gusts, and raging squalls","Pressure Shift — disorient, unbalance, or suffocate foes","Wind Manipulation — command currents for attack and defense","Gale Sense — hear far-off sounds carried by the wind","Levitation — ride currents for lift and perfect balance"], academy:"Skyrend Temple — Disciples of wind, controllers of twister and sky." },
+  Ecomancer: { blurb:"Life blooms in your wake. Roots and branches answer your call.", motto:"I nurture life, and life sustains me.", mana:"Nature Magic", abilities:["Nature Magic — conjure thorned blades, traps, and vines","Verdant Healing — heal wounds and cure minor ailments","Nature Manipulation — accelerate growth; entangle and shield","Animal Bonding — calm, commune with, or command wildlife","Camouflage — blend into bark, leaves, and moss"], academy:"Rootgrove Arboretum — Guardians of nature, commanding growth and decay." },
+  Technomancer: { blurb:"You channel sudden brilliance and strike with precision.", motto:"I spark with sudden brilliance, swift and sharp.", mana:"Lightning Magic", abilities:["Lightning Conjuration — summon bolts and shockwaves","Electrokinetic Reflexes — lightning-fast reactions and speed","Thunderclap — stun or deafen with a charged blast","Electromagnetism — attract/repel non-silver metals","Grounding — safely dissipate electrical surges"], academy:"Stormveil Crucible — Harnessers of lightning, wielding the storm’s call." },
+  Umbramancer: { blurb:"You are the whisper in the dark, the shadow at the edge of sight.", motto:"I walk where secrets thrive, unseen.", mana:"Shadow Magic", abilities:["Illusions — cast decoys or replicas from deep shadow","Shade Manipulation — shape tendrils, blades, and barriers","Shadowmeld — vanish within darkness, unseen and silent","Umbral Step — short-range teleport between connected shadows","Gloom Veil — dampen light and muffle sound locally"], academy:"Twilight Seminary — Stalkers of shadow, using darkness to teleport and hide." },
+  Chronomancer: { blurb:"You feel every moment like a thread in your hand. Time itself hesitates before you.", motto:"I hold each moment like a thread in my hand.", mana:"Time Manipulation", abilities:["Time Dilation — slow enemies or quicken allies","Rewind — briefly undo your own recent actions or harm","Stasis — freeze objects, spells, or people in a moment","Precognition — glimpse possible futures and counters","Decaying Touch — accelerate rust, rot, and aging locally"], academy:"Timespire Hall — Shapers of time’s flow, altering moments to hinder or hasten." },
+  Theramancer: { blurb:"You heal what is broken, mend what is wounded, and restore balance where there is pain.", motto:"I heal what is broken and restore what is lost.", mana:"Healing Magic", abilities:["Purification — cleanse disease, poison, curses, and corruption","Healing Aura — steady recovery for allies within reach","Vital Sight — perceive life force and ailments as auras","Cellular Restoration — rapidly mend wounds and knit bones","Breath of Life — revive a fading soul at death’s door"], academy:"Hearthvale Monastery — Healers of flesh and spirit, restoring body and mind." },
+  Necromancer: { blurb:"You speak in the tongue of endings. The dead listen, and through you they act.", motto:"I listen to the wisdom of endings.", mana:"Life/Death Magic", abilities:["Corpse Manipulation — raise and command the dead","Life Drain — sap vitality to heal and empower yourself","Bonemolding — form armor or weapons from skeletal remains","Soul Binding — bind, query, or enslave lingering spirits","Aura of Decay — accelerate rot, spoilage, and withering"], academy:"Gravebound Keep — Lords of death, commanding the power of the grave." },
+  Psychomancer: { blurb:"Minds are your canvas. With a thought, you can inspire or unravel.", motto:"I shape the thoughts that shape the world.", mana:"Mind Magic", abilities:["Mind Reading — skim thoughts or dive into memories","Telepathy — project words or emotions across distance","Mental Influence — sway choices and cloud judgment","Dreamweaving — lull targets into deep, enchanted sleep","Astral Projection — travel unseen in spirit form"], academy:"Cerebral Conservatory — Weavers of the mind, crafting thought and memory." },
+  Biomancer: { blurb:"Your body is your greatest ally — shifting, adapting, and transforming with your will.", motto:"I trust my body, ever-shifting, ever-true.", mana:"Body Magic", abilities:["Shapeshifting — alter bodies; grow new forms or features","Vitality Surge — amplify strength, speed, senses","Regenerative Pulse — rapid healing and disease cure","Bonecraft — fortify skeleton, extend claws, form armor","Wildshaping — assume animal forms and traits"], academy:"Somaturge Hall — Architects of life, reshaping the body to strengthen or transform." },
+  Luxomancer: { blurb:"You are the light that banishes fear, the beacon in the storm.", motto:"I rise to bring light where none remains.", mana:"Light Magic", abilities:["Radiant Emission — blaze forth with dazzling brilliance","Lightweaving — craft blades, shields, sigils from light","Blinding Flash — sear foes and scatter shadowy creatures","Defensive Wards — luminous barriers against harm","True Sight — pierce illusions, darkness, and invisibility"], academy:"Sunspire Citadel — Bearers of light, made to heal, defend, and purify." },
+  Unattuned: { blurb:"The arcane does not call to you. Yet your worth is not measured by magic. Perhaps you could join a prominent guild such as the Harbinger Coalition, the Phantom Alliance, or the Poet Society. Or walk another path — knight, scholar, farmer, or any role that shapes the world in its own quiet power. There are many important roles in society that do not involve magic.", motto:"I carve my fate without sorcery.", mana:"None", abilities:["Courage, craft, discipline, and wit — the powers of the unmagicked."], academy:"No academy — your path lies beyond the Grand Halls." },
+};
+
+// ===== Trait Mapping for Final Fate (15 paths) =====
+const TRAITS = {
+  Pyromancer: "Bold",
+  Cryomancer: "Patient",
+  Hydromancer: "Adaptable",
+  Geomancer: "Steadfast",
+  Aeromancer: "Free",
+  Ecomancer: "Nurturing",
+  Technomancer: "Quick",
+  Umbramancer: "Cunning",
+  Chronomancer: "Visionary",
+  Theramancer: "Compassionate",
+  Necromancer: "Resolute",
+  Psychomancer: "Insightful",
+  Biomancer: "Adaptive",
+  Luxomancer: "Radiant",
+  Unattuned: "Pragmatic",
+};
+
+// ===== Answer Key (even for 14 magic schools) =====
+const KEY = {
+  1:{A:"Pyromancer",B:"Hydromancer",C:"Cryomancer",D:"Geomancer"},
+  2:{A:"Ecomancer",B:"Aeromancer",C:"Umbramancer",D:"Luxomancer"},
+  3:{A:"Necromancer",B:"Biomancer",C:"Chronomancer",D:"Psychomancer"},
+  4:{A:"Technomancer",B:"Theramancer",C:"Pyromancer",D:"Hydromancer"},
+  5:{A:"Cryomancer",B:"Geomancer",C:"Ecomancer",D:"Aeromancer"},
+  6:{A:"Umbramancer",B:"Luxomancer",C:"Necromancer",D:"Biomancer"},
+  7:{A:"Chronomancer",B:"Psychomancer",C:"Technomancer",D:"Theramancer"},
+  8:{A:"Pyromancer",B:"Hydromancer",C:"Cryomancer",D:"Geomancer"},
+  9:{A:"Ecomancer",B:"Aeromancer",C:"Umbramancer",D:"Luxomancer"},
+ 10:{A:"Necromancer",B:"Biomancer",C:"Chronomancer",D:"Psychomancer"},
+ 11:{A:"Technomancer",B:"Theramancer",C:"Pyromancer",D:"Hydromancer"},
+ 12:{A:"Cryomancer",B:"Geomancer",C:"Ecomancer",D:"Aeromancer"},
+ 13:{A:"Umbramancer",B:"Luxomancer",C:"Necromancer",D:"Biomancer"},
+ 14:{A:"Chronomancer",B:"Psychomancer",C:"Technomancer",D:"Theramancer"},
+ 15:{A:"Pyromancer",B:"Hydromancer",C:"Cryomancer",D:"Geomancer"},
+ 16:{A:"Ecomancer",B:"Aeromancer",C:"Umbramancer",D:"Luxomancer"},
+ 17:{A:"Necromancer",B:"Biomancer",C:"Chronomancer",D:"Psychomancer"},
+ 18:{A:"Technomancer",B:"Theramancer",C:"Pyromancer",D:"Hydromancer"},
+ 19:{A:"Cryomancer",B:"Geomancer",C:"Ecomancer",D:"Aeromancer"},
+ 20:{A:"Umbramancer",B:"Luxomancer",C:"Necromancer",D:"Biomancer"},
+ 21:{A:"Chronomancer",B:"Psychomancer",C:"Technomancer",D:"Theramancer"},
+ 22:{A:"Pyromancer",B:"Hydromancer",C:"Cryomancer",D:"Geomancer"},
+ 23:{A:"Ecomancer",B:"Aeromancer",C:"Umbramancer",D:"Luxomancer"},
+ 24:{A:"Necromancer",B:"Biomancer",C:"Chronomancer",D:"Psychomancer"},
+ 25:{A:"Technomancer",B:"Theramancer",C:"Pyromancer",D:"Hydromancer"},
+ 26:{A:"Cryomancer",B:"Geomancer",C:"Ecomancer",D:"Aeromancer"},
+ 27:{A:"Umbramancer",B:"Luxomancer",C:"Necromancer",D:"Biomancer"},
+ 28:{A:"Chronomancer",B:"Psychomancer",C:"Technomancer",D:"Theramancer"},
+ 29:{A:"Pyromancer",B:"Hydromancer",C:"Cryomancer",D:"Geomancer"},
+ 30:{A:"Ecomancer",B:"Aeromancer",C:"Umbramancer",D:"Luxomancer"},
+};
+
+// ===== Unattuned Triggers (pragmatic vibe) =====
+const UNATTUNED_TRIGGERS = {
+  "2:D": true,
+  "11:D": true,
+  "14:D": true,
+  "20:C": true,
+  "21:C": true,
+  "26:C": true,
+  "27:C": true,
+  "30:C": true,
+};
+
+// ===== App State & UI =====
+let idx = 0; // 0..29
+let answers = JSON.parse(localStorage.getItem('arcane_answers') || '[]');
+if(answers.length !== QUESTIONS.length){ answers = Array(QUESTIONS.length).fill(null); }
+let restoredIndex = parseInt(localStorage.getItem('arcane_index') || '0', 10);
+if(Number.isNaN(restoredIndex) || restoredIndex<0 || restoredIndex>=QUESTIONS.length){ restoredIndex = 0; }
+idx = restoredIndex;
+
+const startEl = document.getElementById('screen-start');
+const quizEl = document.getElementById('screen-quiz');
+const resultEl = document.getElementById('screen-result');
+const tieEl = document.getElementById('screen-tiebreak');
+
+const qCountEl = document.getElementById('q-count');
+const barEl = document.getElementById('bar');
+const qTextEl = document.getElementById('q-text');
+const formEl = document.getElementById('answers');
+
+function saveProgress(){ localStorage.setItem('arcane_answers', JSON.stringify(answers)); localStorage.setItem('arcane_index', String(idx)); }
+
+function renderQuestion(){
+  qCountEl.textContent = `Question ${idx+1} / ${QUESTIONS.length}`;
+  barEl.style.width = `${(idx/(QUESTIONS.length-1))*100}%`;
+  qTextEl.textContent = QUESTIONS[idx];
+  formEl.innerHTML = '';
+  ANSWER_SETS[idx].forEach((label, i)=>{
+    const letter = ['A','B','C','D'][i];
+    const id = `q${idx}_opt_${letter}`;
+    const wrap = document.createElement('label');
+    wrap.className = 'answer';
+    wrap.setAttribute('for', id);
+    wrap.innerHTML = `<input type="radio" name="q${idx}" id="${id}" value="${letter}" ${answers[idx]===letter? 'checked':''}/> ${label}`;
+    wrap.addEventListener('click',()=>{
+      const input = wrap.querySelector('input'); input.checked = true;
+      answers[idx] = letter; saveProgress();
+    });
+    formEl.appendChild(wrap);
+  });
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function getTallies(){
+  const scores = {};
+  Object.keys(SCHOOLS).forEach(s=>scores[s]=0);
+  let unattunedScore = 0;
+
+  answers.forEach((ans, i)=>{
+    if(!ans) return;
+    const map = KEY[i+1];
+    if(!map) return;
+    const school = map[ans];
+    if (SCHOOLS[school]) scores[school]++;
+    const key = `${i+1}:${ans}`;
+    if(UNATTUNED_TRIGGERS[key]) unattunedScore++;
+  });
+  return {scores, unattunedScore};
+}
+
+function computeOutcome(scoresObj){
+  const {scores, unattunedScore} = scoresObj;
+  const entries = Object.entries(scores);
+  entries.sort((a,b)=>b[1]-a[1]); // desc by score
+  const max = entries[0][1];
+  const leaders = entries.filter(([k,v])=>v===max).map(([k])=>k);
+
+  // Unattuned override (kept modest to reach ~10–20%)
+  const topMagic = max;
+  if(unattunedScore >= 5 && unattunedScore >= (topMagic - 1)){
+    return { type:'single', school:'Unattuned' };
+  }
+
+  // All equal? (rare)
+  if(new Set(entries.map(e=>e[1])).size===1){
+    if(max===0){ return { type:'tiebreak', tied:Object.keys(scores) }; }
+    return { type:'omnimancer' };
+  }
+
+  // Single clear winner
+  if(leaders.length===1){ return { type:'single', school: leaders[0] }; }
+
+  // Two-way tie: margin rule
+  if(leaders.length===2){
+    const third = entries[2][1];
+    if((max - third) >= 2){
+      return { type:'duo', schools: leaders };
+    } else {
+      return { type:'tiebreak', tied: leaders };
+    }
+  }
+
+  // 3+ tie → tiebreak among those
+  return { type:'tiebreak', tied: leaders };
+}
+
+// Final Fate = one-word traits
+function renderTraitTieBreaker(tiedSchools){
+  startEl.style.display='none'; quizEl.style.display='none'; resultEl.style.display='none'; tieEl.style.display='block';
+  tieEl.innerHTML = `<h1>Final Fate</h1>
+    <p class="sub">Multiple paths call to you. Which personality trait feels most like you?</p>`;
+  const wrap = document.createElement('div');
+  wrap.className='answers';
+  tiedSchools.forEach(s=>{
+    const trait = TRAITS[s] || "Choose";
+    const btn = document.createElement('button');
+    btn.className='answer';
+    btn.type='button';
+    btn.innerHTML = `<b>${trait}</b>`;
+    btn.onclick = ()=>{
+      tieEl.innerHTML = `<h1>Your Calling Revealed</h1>
+        <div class="result-card"><div class="tag">${s==='Unattuned' ? 'Beyond the Arcane' : 'Chosen by Final Fate'}</div>${schoolDetailsHTML(s)}</div>
+        <div class="hr"></div>
+        <button class="btn" onclick="restart()">Restart</button>`;
+    };
+    wrap.appendChild(btn);
+  });
+  tieEl.appendChild(wrap);
+}
+
+function schoolDetailsHTML(s){
+  const info = SCHOOLS[s];
+  if(s === 'Unattuned'){
+    return `
+      <h2 class="school">Unattuned</h2>
+      <p>${info.blurb}</p>
+      <h3>Paths You Might Walk</h3>
+      <ul>
+        <li>Join a guild: Harbinger Coalition, Phantom Alliance, or Poet Society</li>
+        <li>Become a knight, a scholar, a farmer — or any calling the realm needs</li>
+      </ul>
+    `;
+  }
+  const abil = info.abilities.map(a=>`<li>${a}</li>`).join("");
+  return `
+    <h2 class="school">${s}</h2>
+    <p>${info.blurb}</p>
+    <h3>Mana Type</h3>
+    <p>${info.mana}</p>
+    <h3>Core Abilities</h3>
+    <ul>${abil}</ul>
+    <h3>Recommended School</h3>
+    <p>${info.academy}</p>
+  `;
+}
+
+function renderResult(){
+  const tallies = getTallies();
+  const out = computeOutcome(tallies);
+  startEl.style.display='none'; quizEl.style.display='none'; tieEl.style.display='none'; resultEl.style.display='block';
+
+  if(out.type==='single'){
+    const s = out.school;
+    resultEl.innerHTML = `
+      <h1>Your Calling Revealed</h1>
+      <div class="result-card"><div class="tag">${s==='Unattuned' ? 'Beyond the Arcane' : 'Single Attunement'}</div>
+        ${schoolDetailsHTML(s)}
+      </div>
+      <div class="hr"></div>
+      <button class="btn" onclick="restart()">Restart</button>
+    `;
+  } else if(out.type==='duo'){
+    const [a,b] = out.schools; 
+    resultEl.innerHTML = `
+      <h1>Your Calling Revealed</h1>
+      <div class="grid">
+        <div class="result-card"><div class="tag">Duomancer</div>${schoolDetailsHTML(a)}</div>
+        <div class="result-card"><div class="tag">Duomancer</div>${schoolDetailsHTML(b)}</div>
+      </div>
+      <div class="hr"></div>
+      <button class="btn" onclick="restart()">Restart</button>
+    `;
+  } else if(out.type==='omnimancer'){
+    resultEl.innerHTML = `
+      <h1>Omnimancer</h1>
+      <div class="result-card">
+        <p>You answered in perfect balance across all fourteen paths — a mythic rarity. You are an Omnimancer.</p>
+        <p>At the Timespire Hall annex, Omnimancers study a synthesis of all schools, choosing a focus only after a year of rotation.</p>
+      </div>
+      <div class="hr"></div>
+      <button class="btn" onclick="restart()">Restart</button>
+    `;
+  } else if(out.type==='tiebreak'){
+    renderTraitTieBreaker(out.tied);
+  }
+}
+
+function restart(){
+  idx=0; answers = Array(QUESTIONS.length).fill(null);
+  localStorage.removeItem('arcane_answers'); localStorage.removeItem('arcane_index');
+  startEl.style.display='block'; quizEl.style.display='none'; resultEl.style.display='none'; tieEl.style.display='none';
+}
+
+const btnBegin = document.getElementById('btn-begin');
+const btnPrev = document.getElementById('btn-prev');
+const btnNext = document.getElementById('btn-next');
+const btnClear = document.getElementById('btn-clear');
+
+function captureSelection(){ const sel = document.querySelector(`input[name="q${idx}"]:checked`); answers[idx] = sel? sel.value : answers[idx]; saveProgress(); }
+
+btnBegin.onclick = ()=>{ startEl.style.display='none'; quizEl.style.display='block'; renderQuestion(); };
+btnPrev.onclick = ()=>{ captureSelection(); if(idx>0){ idx--; renderQuestion(); } };
+btnNext.onclick = ()=>{ captureSelection(); if(idx < QUESTIONS.length-1){ idx++; renderQuestion(); } else { renderResult(); } };
+btnClear.onclick = ()=>{ answers[idx]=null; saveProgress(); renderQuestion(); };
+
+// Resume if there is saved progress
+if(answers.some(a=>a!==null)){ startEl.style.display='none'; quizEl.style.display='block'; renderQuestion(); }
+</script>
+</body>
+</html>
